@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>English Translator with Meanings (Reliable)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --card-bg: rgba(255,255,255,0.92);
+      --shadow: 0 12px 28px rgba(0,0,0,0.22);
+      --radius: 18px;
+      --accent: #6c5ce7;
+      --accent2: #00b894;
+    }
+
+    /* Unique animated background */
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #222;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(900px 500px at 20% 20%, #ffecd2 0%, #fcb69f 40%, transparent 42%),
+        radial-gradient(900px 500px at 80% 30%, #a18cd1 0%, #fbc2eb 38%, transparent 40%),
+        radial-gradient(700px 400px at 30% 80%, #84fab0 0%, #8fd3f4 45%, transparent 47%),
+        linear-gradient(135deg, #e0f0ff, #f8fbff);
+      background-blend-mode: screen, multiply, screen, normal;
+      animation: drift 22s ease-in-out infinite alternate;
+    }
+    @keyframes drift {
+      0% { background-position: 0% 0%, 100% 0%, 0% 100%, 50% 50%; }
+      100% { background-position: 16% 8%, 82% 6%, 6% 86%, 50% 50%; }
+    }
+
+    .card {
+      width: min(560px, 94vw);
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      letter-spacing: 0.2px;
+    }
+    .subtitle {
+      margin-top: 0;
+      color: #555;
+      font-size: 14px;
+    }
+
+    .section {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid #eee;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 12px 0 6px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      outline: none;
+      transition: box-shadow 0.2s ease;
+      background: #fff;
+    }
+    input[type="text"]:focus, select:focus {
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+      border-color: #bbb;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.06s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(108, 92, 231, 0.35);
+    }
+    .btn-primary:hover { background: #5a4cd6; }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-secondary {
+      background: #fff;
+      color: #222;
+      border: 1px solid #ccc;
+    }
+    .btn-secondary:hover {
+      background: #f7f7f7;
+    }
+    .btn-success {
+      background: var(--accent2);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(0, 184, 148, 0.35);
+    }
+    .btn-success:hover { background: #00a383; }
+    .btn-success:active { transform: translateY(1px); }
+
+    .hidden { display: none; }
+
+    .result {
+      margin-top: 18px;
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .result h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+    .def {
+      margin: 6px 0;
+      padding-left: 6px;
+      border-left: 3px solid #eee;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .note {
+      font-size: 12px;
+      color: #666;
+      margin-top: 6px;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #444;
+    }
+    .status.error { color: #d63031; }
+    .status.ok { color: #2d3436; }
+
+    .small {
+      font-size: 12px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <h1>Language translator</h1>
+    <p class="subtitle">Step-by-step: enter an English word or sentence → pick a language → see translation and meanings.</p>
+
+    <!-- STEP 1: English input -->
+    <div id="step1" class="section" aria-labelledby="english-input">
+      <label id="english-input">Enter the word or sentence (English only)</label>
+      <input
+        type="text"
+        id="englishText"
+        placeholder="Type in English, e.g., 'The sunrise is beautiful'"
+        autocomplete="off"
+      />
+      <div class="row">
+        <button class="btn-primary" id="nextBtn" title="Go to language selection">Next ➜</button>
+        <span id="inputStatus" class="status" aria-live="polite"></span>
+      </div>
+      <p class="small">Allowed: English letters, numbers, spaces, and common punctuation.</p>
+    </div>
+
+    <!-- STEP 2: Choose language and translate -->
+    <div id="step2" class="section hidden" aria-labelledby="language-select">
+      <label id="language-select">Choose preferable language</label>
+      <select id="targetLang">
+        <option value="ta">Tamil</option>
+        <option value="hi">Hindi</option>
+        <option value="te">Telugu</option>
+        <option value="ml">Malayalam</option>
+        <option value="kn">Kannada</option>
+        <option value="mr">Marathi</option>
+        <option value="gu">Gujarati</option>
+        <option value="bn">Bengali</option>
+        <option value="pa">Punjabi</option>
+        <option value="ur">Urdu</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="zh-CN">Chinese (Simplified)</option>
+        <option value="ja">Japanese</option>
+        <option value="ko">Korean</option>
+      </select>
+
+      <div class="row">
+        <button class="btn-secondary" id="backBtn" title="Go back to English input">⟵ Back</button>
+        <button class="btn-success" id="translateBtn" title="Translate to chosen language">Translate</button>
+      </div>
+
+      <div id="output" class="result" aria-live="polite" aria-busy="false">
+        <h3>Result</h3>
+        <div id="translatedText"></div>
+        <div id="meaningBlock"></div>
+      </div>
+      <span id="translateStatus" class="status"></span>
+      <p class="small">Translation service: MyMemory (with fallback). Meanings: Dictionary API for English.</p>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const englishTextEl = document.getElementById('englishText');
+    const nextBtn = document.getElementById('nextBtn');
+    const backBtn = document.getElementById('backBtn');
+    const translateBtn = document.getElementById('translateBtn');
+    const inputStatus = document.getElementById('inputStatus');
+    const translateStatus = document.getElementById('translateStatus');
+    const targetLangEl = document.getElementById('targetLang');
+    const translatedTextEl = document.getElementById('translatedText');
+    const meaningBlockEl = document.getElementById('meaningBlock');
+    const outputEl = document.getElementById('output');
+
+    // English-only validation
+    const englishRegex = /^[A-Za-z0-9 ,.'";:?!()\-]+$/;
+
+    function isSentence(text) {
+      return text.trim().includes(' ');
+    }
+    function sanitize(text) {
+      return text.trim().replace(/\s+/g, ' ');
+    }
+
+    // Stopwords for sentence meaning
+    const STOPWORDS = new Set([
+      'the','a','an','and','or','but','if','then','than','so','because','as',
+      'of','to','in','on','at','by','for','with','from','into','about','over',
+      'under','between','without','within','is','am','are','was','were','be',
+      'being','been','do','does','did','done','has','have','had','having',
+      'this','that','these','those','it','its','they','them','their','there',
+      'here','you','your','i','we','our','he','she','his','her','my','mine'
+    ]);
+
+    function pickKeywordCandidates(text, max = 4) {
+      const words = text
+        .toLowerCase()
+        .replace(/[^a-z\s-]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w && !STOPWORDS.has(w));
+      const unique = [];
+      for (const w of words) {
+        if (!unique.includes(w)) unique.push(w);
+        if (unique.length >= max) break;
+      }
+      return unique;
+    }
+
+    // Translation: primary (MyMemory), fallback (LibreTranslate)
+    async function translateText(sourceText, target) {
+      const q = encodeURIComponent(sourceText);
+      // MyMemory expects langpair like en|ta, en|hi, etc.
+      const langpair = `en|${encodeURIComponent(target)}`;
+
+      // Primary: MyMemory
+      try {
+        const url = `https://api.mymemory.translated.net/get?q=${q}&langpair=${langpair}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const translated = data?.responseData?.translatedText;
+          if (translated && translated.trim()) return translated;
+          // Try matches as backup
+          const match = data?.matches?.find(m => m.translation && m.segment?.toLowerCase() === sourceText.toLowerCase());
+          if (match?.translation) return match.translation;
+        }
+      } catch (e) {
+        // Fall through to fallback
+      }
+
+      // Fallback: LibreTranslate (public instance)
+      try {
+        const res = await fetch('https://libretranslate.de/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            q: sourceText,
+            source: 'en',
+            target,
+            format: 'text'
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.translatedText) return data.translatedText;
+        }
+      } catch (e) {
+        // Continue to final failure
+      }
+
+      throw new Error('Translation failed on both services');
+    }
+
+    // Meanings
+    async function fetchWordDefinitions(word, limit = 6) {
+      try {
+        const url = `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`;
+        const res = await fetch(url);
+        if (!res.ok) return [{ text: 'Meaning not found (dictionary).' }];
+        const json = await res.json();
+        const meanings = json[0]?.meanings || [];
+        const defs = [];
+        for (const m of meanings) {
+          const pos = m.partOfSpeech ? ` (${m.partOfSpeech})` : '';
+          for (const d of m.definitions || []) {
+            defs.push(`• ${word}${pos}: ${d.definition}`);
+            if (defs.length >= limit) break;
+          }
+          if (defs.length >= limit) break;
+        }
+        return defs.length ? defs.map(text => ({ text })) : [{ text: `No definitions found for "${word}".` }];
+      } catch {
+        return [{ text: 'Meaning not found (dictionary).' }];
+      }
+    }
+
+    async function buildMeanings(sourceText) {
+      meaningBlockEl.innerHTML = '<strong>Meaning(s):</strong><div id="defs"></div>';
+      const defsEl = document.getElementById('defs');
+
+      if (!isSentence(sourceText)) {
+        const word = sourceText.toLowerCase();
+        const defs = await fetchWordDefinitions(word);
+        defs.forEach(d => defsEl.insertAdjacentHTML('beforeend', `<div class="def">${d.text}</div>`));
+      } else {
+        const keywords = pickKeywordCandidates(sourceText, 4);
+        if (keywords.length === 0) {
+          defsEl.innerHTML = `<div class="def">Sentence meaning depends on context. Try a more descriptive sentence.</div>`;
+          return;
+        }
+        for (const kw of keywords) {
+          const defs = await fetchWordDefinitions(kw, 2);
+          defs.forEach(d => defsEl.insertAdjacentHTML('beforeend', `<div class="def">${d.text}</div>`));
+        }
+        defsEl.insertAdjacentHTML('beforeend',
+          `<div class="note">Note: For sentences, meanings show key word definitions to convey overall sense.</div>`);
+      }
+    }
+
+    // Step navigation
+    nextBtn.addEventListener('click', () => {
+      const raw = englishTextEl.value;
+      const text = sanitize(raw);
+
+      if (!text) {
+        inputStatus.textContent = 'Please enter an English word or sentence.';
+        inputStatus.className = 'status error';
+        englishTextEl.focus();
+        return;
+      }
+      if (!englishRegex.test(text)) {
+        inputStatus.textContent = 'Only English letters, numbers, spaces, and common punctuation are allowed.';
+        inputStatus.className = 'status error';
+        englishTextEl.focus();
+        return;
+      }
+      inputStatus.textContent = 'Looks good!';
+      inputStatus.className = 'status ok';
+
+      step1.classList.add('hidden');
+      step2.classList.remove('hidden');
+      outputEl.setAttribute('aria-busy', 'false');
+      translateStatus.textContent = '';
+      translatedTextEl.innerHTML = '';
+      meaningBlockEl.innerHTML = '';
+    });
+
+    backBtn.addEventListener('click', () => {
+      step2.classList.add('hidden');
+      step1.classList.remove('hidden');
+      inputStatus.textContent = '';
+      translateStatus.textContent = '';
+      translatedTextEl.innerHTML = '';
+      meaningBlockEl.innerHTML = '';
+      englishTextEl.focus();
+    });
+
+    // Translate
+    translateBtn.addEventListener('click', async () => {
+      const sourceText = sanitize(englishTextEl.value);
+      const target = targetLangEl.value;
+
+      if (!sourceText) {
+        translateStatus.textContent = 'Enter text in English first.';
+        translateStatus.className = 'status error';
+        step1.classList.remove('hidden');
+        step2.classList.add('hidden');
+        return;
+      }
+
+      translateStatus.textContent = 'Translating...';
+      translateStatus.className = 'status';
+
+      try {
+        const translated = await translateText(sourceText, target);
+        translatedTextEl.innerHTML = `<strong>Translated text:</strong> ${translated}`;
+        await buildMeanings(sourceText);
+        translateStatus.textContent = 'Done.';
+        translateStatus.className = 'status ok';
+      } catch (err) {
+        translateStatus.textContent = 'Error translating. Please check your internet and try again.';
+        translateStatus.className = 'status error';
+      }
+    });
+
+    // Keyboard shortcuts
+    englishTextEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        nextBtn.click();
+      }
+    });
+    targetLangEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        translateBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
